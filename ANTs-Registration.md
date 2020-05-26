@@ -77,7 +77,7 @@ Use 'float' (-float 1) instead of 'double' (-float 0) for computations
 ## **-v** or **--verbose**
 
     --verbose 1 \
-With verbose on, diagnostic info and any error messages will be displayed in the terminal, i.E. the iteration and convergence of each step, or why an error occurred. By default verbose is turned off.
+With verbose on, diagnostic info and any error messages will be displayed in the terminal, e.g. the iteration and convergence of each step, or why an error occurred. By default verbose is turned off.
 
 verbose on = --verbose 1
 
@@ -93,9 +93,10 @@ Set to 0 if registering across modalities (T1 on T2) and **1 for within modaliti
     -w [ 0.01,0.99 ] \
 -w [lowerQuantile,upperQuantile]
 
-Winsorize data based on specified quantiles to deal with outlier voxels. Clips values <1/1000 and >990/1000.
+Winsorize data based on specified quantiles to deal with outlier voxels. Clips values <1/1000 and >990/1000. In other words, it cuts off the highest and lowest 1% and the of our intensities, so that the intensity range is from 1-99 % of the intensites.
+
 Range can be restricted for bad images, but be careful because it **may destroy contrast** in image.
-This helps because images may have a few voxels with high value (i. e. artefacts) that impact badly the registration
+This helps because images may have a few voxels with high value (e.g. artefacts) that impact badly the registration
 
 ## **-z** or **--collapse-output-transforms** 
      -z 1 \
