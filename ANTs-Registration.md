@@ -37,7 +37,7 @@ The user can specify any number of "stages" where a stage consists of a
 * shrink factors, 
 * and smoothing sigmas for each level. 
 
-Note that dimensionality, metric, transform, output, convergence, shrink-factors, and smoothing-sigmas parameters are mandatory. In general, 0 after a parameter means the parameter is turned off, while 1 means that it is turned on.
+Note that dimensionality, metric, transform, output, convergence, shrink-factors, and smoothing-sigmas parameters are mandatory. In general, 0 after a parameter means the parameter is turned off, while 1 means that it is turned on. Note that words starting with $ are variables we have defined before.
 
 Registration is an iterative process, where the moving image (in the image below the **template**) is transformed and compared via a similarity measure (cross correlation (CC) or mutual information (MI)) to the fixed image (**Target**)
 ![](https://player.slideplayer.com/16/5182766/data/images/img36.jpg)
@@ -56,9 +56,6 @@ The _"rigid"_ and _"affine"_ registrations are also called **linear registration
 
 To achieve proper registration of individual gyri and sulci we need non-linear registrations (in the image called **elastic**). There are several non-linear algorithms in ANTs, but we typically use SyN, one of the top performing algorithms (see Klein 2009).
 
-## Iterations:
-Beside going through registration algorithms, ANTs improves the registration within each algorithm gradually at different resolutions, called **levels**. The idea is to start with _"blurry"_ images (low resolution, highly smoothed), register those to each other, then go to the next step, with a sharper higher resolution version, and so on. This is the reason why you see **1000x500x250x100** in registration calls, it means there will be **4 levels**. The numbers show how many iterations for each level.
-The above antsRegistration call runs a rigid, an affine, and a SyN registration. It is the exact call made by the script antsRegistrationSyN.sh. The following is a line by line comment of what each line of the call does. Note that words starting with $ are variables we have defined before.
 
 # Inline code explained
 
@@ -118,13 +115,42 @@ Registration works in real coordinates given by the scanner. So images can start
 
 The order of the transforms is stack-esque in that the last transform specified on the command line is the first to be applied. [initialTransform,<useInverse>] is optional. One can point to a .mat file obtained with antsAI, but there is no need. The AI solution is implemented in antsCortThicknes.sh and runs an affine with several random changes to check if one "unsual" solution is better. Useful if there are strong orientation issues (i.e., moving image is flipped inferior-superior)
 
+***
 
+## Transformations
 
-                      -t Rigid[ 0.1 ] \
-                      -m MI[$fixed,$moving,1,32,Regular,0.25 ] \
-                      -c [ 1000x500x250x0,1e-6,10 ] \
-                      -f 6x4x2x1 \
-                      -s 4x2x1x0 \
+Each transformation needs a -t, -m, -c, -f, and -s flag, before starting the next transformation. 
+
+Beside going through registration algorithms, ANTs improves the registration within each algorithm gradually at different resolutions, called **levels**. The idea is to start with _"blurry"_ images (low resolution, highly smoothed), register those to each other, then go to the next step, with a sharper higher resolution version, and so on. This is the reason why you see **1000x500x250x100** in registration calls, it means there will be **4 levels**. The numbers show how many iterations for each level.
+The above antsRegistration call runs a rigid, an affine, and a SyN registration. It is the exact call made by the script antsRegistrationSyN.sh. The following is a line by line comment of what each line of the call does.
+
+## -t
+
+## -m
+
+## -c
+
+## --f
+
+## -s  
+
+So in summary
+    -t Rigid[ 0.1 ] \
+    -m MI[$fixed,$moving,1,32,Regular,0.25 ] \
+    -c [ 1000x500x250x0,1e-6,10 ] \
+    -f 6x4x2x1 \
+    -s 4x2x1x0 \
+
+means, that a rigid transformation with a gradient step of 0.1, will be performed. We use mutual information (MI) as a costfunction. The rigid transformation itself contains of 4 levels:
+
+In the **first level** maximal 1000 are performed or until the last 10 iterations have no bigger difference than 1e-6. The images have a low resolution (e.g. 1x1x1mm before will turn to 6x6x6mm) and is additionally smoothed with a 4mm Gaussian kernel. This results in a very blurry image. This step is done to get a really coarse alignment of the moving and the fixed image.
+
+In the **second level** the image is slightly less blurry. Maximal 500 iterations will be performed, or until the last 10 iterations have a smaller difference than 1e-6. The resolution is now 4 times lower than the original input images are. Additionally, the smoothing kernel is reduced to 2mm.
+
+The **third level** has maximal 250 iterations, a resolution 2 times lower that the input images with an applied smoothing kernel if 1mm. 
+
+The **fourth** and final **level** will be skipped since the iteration was set to 0. (???)
+   
                       -t Affine[ 0.1 ] \
                       -m MI[$fixed,$moving,1,32,Regular,0.25 ] \
                       -c [ 1000x500x250x0,1e-6,10 ] \
