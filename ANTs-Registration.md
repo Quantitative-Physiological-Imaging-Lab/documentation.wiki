@@ -126,15 +126,22 @@ The above antsRegistration call runs a rigid, an affine, and a SyN registration.
 
 ## -t
 
+    -t Rigid[ 0.1 ] \
+
 ## -m
 
+    -m MI[$fixed,$moving,1,32,Regular,0.25 ] \
+
 ## -c
-
+    -c [ 1000x500x250x0,1e-6,10 ] \
 ## --f
-
+    -f 6x4x2x1 \
 ## -s  
+    -s 4x2x1x0 \
+
 
 So in summary
+
     -t Rigid[ 0.1 ] \
     -m MI[$fixed,$moving,1,32,Regular,0.25 ] \
     -c [ 1000x500x250x0,1e-6,10 ] \
