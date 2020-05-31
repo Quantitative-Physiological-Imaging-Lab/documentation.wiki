@@ -124,9 +124,160 @@ Each transformation needs a -t, -m, -c, -f, and -s flag, before starting the nex
 Beside going through registration algorithms, ANTs improves the registration within each algorithm gradually at different resolutions, called **levels**. The idea is to start with _"blurry"_ images (low resolution, highly smoothed), register those to each other, then go to the next step, with a sharper higher resolution version, and so on. This is the reason why you see **1000x500x250x100** in registration calls, it means there will be **4 levels**. The numbers show how many iterations for each level.
 The above antsRegistration call runs a rigid, an affine, and a SyN registration. It is the exact call made by the script antsRegistrationSyN.sh. The following is a line by line comment of what each line of the call does.
 
-## -t
+## -t or --transform
 
     -t Rigid[ 0.1 ] \
+
+ANTs has in total 14 transform options available. All options require a **gradientStep** as parameter. 
+
+ 
+updateFieldVarianceInVoxelSpace -
+totalFieldVarianceInVoxelSpace - By adding a penalty here, we smooth the deformation computed on the "total" gradient field. The smoothing here, therefore, is applied on all the deformations computed from the beginning (i.e., at this and all previous SyN iterations).
+In principle, smoothing of the update field can be viewed as fluid-like registration whereas smoothing of the total field can be viewed as elastic registration.
+
+1. **Rigid**[gradientStep]
+
+   _gradientStep_: A _gradientStep_ expresses how big the linear shifts will be, in other words how much each point can move after each iteration. Since many iterations will be run, small steps can be chosen to get to the best solution, rather than doing big jumps. If _gradientStep_ is too big registration will finish quickly, but results may not be as optimal. If _gradientStep_ is too small it will take longer to converge (i.e. more iterations). After each iteration, a gradient field is computed, which indicates how each point (or voxel) will shift in space. This small deformation (or "updated" gradient field) is combined with previous updates to form a "total" gradient deformation. In general optimal values for **gradientStep** are 0.1-0.25.
+
+2. **Affine**[gradientStep]
+
+   _gradientStep_: A _gradientStep_ expresses how big the linear shifts will be, in other words how much each point can move after each iteration. Since many iterations will be run, small steps can be chosen to get to the best solution, rather than doing big jumps. If _gradientStep_ is too big registration will finish quickly, but results may not be as optimal. If _gradientStep_ is too small it will take longer to converge (i.e. more iterations). After each iteration, a gradient field is computed, which indicates how each point (or voxel) will shift in space. This small deformation (or "updated" gradient field) is combined with previous updates to form a "total" gradient deformation. In general optimal values for **gradientStep** are 0.1-0.25.
+
+3. **CompositeAffine**[gradientStep]
+
+   _gradientStep_: A _gradientStep_ expresses how big the linear shifts will be, in other words how much each point can move after each iteration. Since many iterations will be run, small steps can be chosen to get to the best solution, rather than doing big jumps. If _gradientStep_ is too big registration will finish quickly, but results may not be as optimal. If _gradientStep_ is too small it will take longer to converge (i.e. more iterations). After each iteration, a gradient field is computed, which indicates how each point (or voxel) will shift in space. This small deformation (or "updated" gradient field) is combined with previous updates to form a "total" gradient deformation. In general optimal values for **gradientStep** are 0.1-0.25.
+
+4. **Similarity**[gradientStep]
+
+   _gradientStep_: A _gradientStep_ expresses how big the linear shifts will be, in other words how much each point can move after each iteration. Since many iterations will be run, small steps can be chosen to get to the best solution, rather than doing big jumps. If _gradientStep_ is too big registration will finish quickly, but results may not be as optimal. If _gradientStep_ is too small it will take longer to converge (i.e. more iterations). After each iteration, a gradient field is computed, which indicates how each point (or voxel) will shift in space. This small deformation (or "updated" gradient field) is combined with previous updates to form a "total" gradient deformation. In general optimal values for **gradientStep** are 0.1-0.25.
+
+5. **Translation**[gradientStep]
+
+   _gradientStep_: A _gradientStep_ expresses how big the linear shifts will be, in other words how much each point can move after each iteration. Since many iterations will be run, small steps can be chosen to get to the best solution, rather than doing big jumps. If _gradientStep_ is too big registration will finish quickly, but results may not be as optimal. If _gradientStep_ is too small it will take longer to converge (i.e. more iterations). After each iteration, a gradient field is computed, which indicates how each point (or voxel) will shift in space. This small deformation (or "updated" gradient field) is combined with previous updates to form a "total" gradient deformation. In general optimal values for **gradientStep** are 0.1-0.25.
+
+6. **BSpline**[gradientStep,meshSizeAtBaseLevel]
+
+   _gradientStep_: A _gradientStep_ expresses how big the linear shifts will be, in other words how much each point can move after each iteration. Since many iterations will be run, small steps can be chosen to get to the best solution, rather than doing big jumps. If _gradientStep_ is too big registration will finish quickly, but results may not be as optimal. If _gradientStep_ is too small it will take longer to converge (i.e. more iterations). After each iteration, a gradient field is computed, which indicates how each point (or voxel) will shift in space. This small deformation (or "updated" gradient field) is combined with previous updates to form a "total" gradient deformation.
+
+   For non-linear transformations (e.g. SyN) the shift of each point is computed separately, high values here may also increase high frequency deformations (i.e., each point going its own way). Because each point can follow its own path, non-realistic deformations can occur, which may make images look like teared apart. To resolve this issue we add a little penalty, such that shifts are not considered independently at each point.
+In general optimal values for **gradientStep** are 0.1-0.25.
+
+   _meshSizeAtBaseLevel_:
+
+7. **GaussianDisplacementField**[gradientStep,updateFieldVarianceInVoxelSpace,totalFieldVarianceInVoxelSpace]
+
+   _gradientStep_: A _gradientStep_ expresses how big the linear shifts will be, in other words how much each point can move after each iteration. Since many iterations will be run, small steps can be chosen to get to the best solution, rather than doing big jumps. If _gradientStep_ is too big registration will finish quickly, but results may not be as optimal. If _gradientStep_ is too small it will take longer to converge (i.e. more iterations). After each iteration, a gradient field is computed, which indicates how each point (or voxel) will shift in space. This small deformation (or "updated" gradient field) is combined with previous updates to form a "total" gradient deformation.
+
+   For non-linear transformations (e.g. SyN) the shift of each point is computed separately, high values here may also increase high frequency deformations (i.e., each point going its own way). Because each point can follow its own path, non-realistic deformations can occur, which may make images look like teared apart. To resolve this issue we add a little penalty, such that shifts are not considered independently at each point.
+In general optimal values for **gradientStep** are 0.1-0.25.
+
+   _updateFieldVarianceInVoxelSpace_:  By adding a penalty here, we smooth the deformation computed on the "updated" gradient field, before this is added to previous deformations to form the "total" gradient field. Thus, for each point the deformation of neighboring points is taken into account as well, which avoids too much independent moving of points at each iteration (i.e., a point cannot move 2 voxels away in one direction if all it's neighbors are moving 0.1 voxels away in the other direction).
+
+   _totalFieldVarianceInVoxelSpace_:
+
+8. **BSplineDisplacementField**[gradientStep,updateFieldMeshSizeAtBaseLevel, totalFieldMeshSizeAtBaseLevel=0, splineOrder=3]
+
+   _gradientStep_: A _gradientStep_ expresses how big the linear shifts will be, in other words how much each point can move after each iteration. Since many iterations will be run, small steps can be chosen to get to the best solution, rather than doing big jumps. If _gradientStep_ is too big registration will finish quickly, but results may not be as optimal. If _gradientStep_ is too small it will take longer to converge (i.e. more iterations). After each iteration, a gradient field is computed, which indicates how each point (or voxel) will shift in space. This small deformation (or "updated" gradient field) is combined with previous updates to form a "total" gradient deformation.
+
+   For non-linear transformations (e.g. SyN) the shift of each point is computed separately, high values here may also increase high frequency deformations (i.e., each point going its own way). Because each point can follow its own path, non-realistic deformations can occur, which may make images look like teared apart. To resolve this issue we add a little penalty, such that shifts are not considered independently at each point.
+In general optimal values for **gradientStep** are 0.1-0.25.
+
+   _updateFieldMeshSizeAtBaseLevel_:
+
+   _totalFieldMeshSizeAtBaseLevel_:
+
+   _splineOrder_:
+
+9. **TimeVaryingVelocityField**[gradientStep, numberOfTimeIndices, updateFieldVarianceInVoxelSpace, updateFieldTimeVariance, totalFieldVarianceInVoxelSpace, totalFieldTimeVariance]
+_numberOfTimeIndices_:
+
+   _gradientStep_: A _gradientStep_ expresses how big the linear shifts will be, in other words how much each point can move after each iteration. Since many iterations will be run, small steps can be chosen to get to the best solution, rather than doing big jumps. If _gradientStep_ is too big registration will finish quickly, but results may not be as optimal. If _gradientStep_ is too small it will take longer to converge (i.e. more iterations). After each iteration, a gradient field is computed, which indicates how each point (or voxel) will shift in space. This small deformation (or "updated" gradient field) is combined with previous updates to form a "total" gradient deformation.
+
+   For non-linear transformations (e.g. SyN) the shift of each point is computed separately, high values here may also increase high frequency deformations (i.e., each point going its own way). Because each point can follow its own path, non-realistic deformations can occur, which may make images look like teared apart. To resolve this issue we add a little penalty, such that shifts are not considered independently at each point.
+In general optimal values for **gradientStep** are 0.1-0.25.
+
+   _updateFieldVarianceInVoxelSpace_:  By adding a penalty here, we smooth the deformation computed on the "updated" gradient field, before this is added to previous deformations to form the "total" gradient field. Thus, for each point the deformation of neighboring points is taken into account as well, which avoids too much independent moving of points at each iteration (i.e., a point cannot move 2 voxels away in one direction if all it's neighbors are moving 0.1 voxels away in the other direction).
+
+   _updateFieldTimeVariance_:
+
+   _totalFieldVarianceInVoxelSpace_:
+
+   _totalFieldTimeVariance_:
+
+10. **TimeVaryingBSplineVelocityField**[gradientStep, velocityFieldMeshSize, numberOfTimePointSamples=4, splineOrder=3]
+
+    _gradientStep_: A _gradientStep_ expresses how big the linear shifts will be, in other words how much each point can move after each iteration. Since many iterations will be run, small steps can be chosen to get to the best solution, rather than doing big jumps. If _gradientStep_ is too big registration will finish quickly, but results may not be as optimal. If _gradientStep_ is too small it will take longer to converge (i.e. more iterations). After each iteration, a gradient field is computed, which indicates how each point (or voxel) will shift in space. This small deformation (or "updated" gradient field) is combined with previous updates to form a "total" gradient deformation.
+
+    For non-linear transformations (e.g. SyN) the shift of each point is computed separately, high values here may also increase high frequency deformations (i.e., each point going its own way). Because each point can follow its own path, non-realistic deformations can occur, which may make images look like teared apart. To resolve this issue we add a little penalty, such that shifts are not considered independently at each point.
+In general optimal values for **gradientStep** are 0.1-0.25.
+
+    _velocityFieldMeshSize_:
+
+    _numberOfTimePointSamples_:
+
+    _splineOrder_:
+
+11. **SyN**[gradientStep, updateFieldVarianceInVoxelSpace=3, totalFieldVarianceInVoxelSpace=0]
+
+    _gradientStep_: A _gradientStep_ expresses how big the linear shifts will be, in other words how much each point can move after each iteration. Since many iterations will be run, small steps can be chosen to get to the best solution, rather than doing big jumps. If _gradientStep_ is too big registration will finish quickly, but results may not be as optimal. If _gradientStep_ is too small it will take longer to converge (i.e. more iterations). After each iteration, a gradient field is computed, which indicates how each point (or voxel) will shift in space. This small deformation (or "updated" gradient field) is combined with previous updates to form a "total" gradient deformation.
+
+    For non-linear transformations (e.g. SyN) the shift of each point is computed separately, high values here may also increase high frequency deformations (i.e., each point going its own way). Because each point can follow its own path, non-realistic deformations can occur, which may make images look like teared apart. To resolve this issue we add a little penalty, such that shifts are not considered independently at each point.
+In general optimal values for **gradientStep** are 0.1-0.25.
+
+    _updateFieldVarianceInVoxelSpace_: By adding a penalty here, we smooth the deformation computed on the "updated" gradient field, before this is added to previous deformations to form the "total" gradient field. Thus, for each point the deformation of neighboring points is taken into account as well, which avoids too much independent moving of points at each iteration (i.e., a point cannot move 2 voxels away in one direction if all it's neighbors are moving 0.1 voxels away in the other direction).
+
+    _totalFieldVarianceInVoxelSpace_:
+
+12. **BSplineSyN**[gradientStep,updateFieldMeshSizeAtBaseLevel, totalFieldMeshSizeAtBaseLevel=0, splineOrder=3]
+
+    _gradientStep_: A _gradientStep_ expresses how big the linear shifts will be, in other words how much each point can move after each iteration. Since many iterations will be run, small steps can be chosen to get to the best solution, rather than doing big jumps. If _gradientStep_ is too big registration will finish quickly, but results may not be as optimal. If _gradientStep_ is too small it will take longer to converge (i.e. more iterations). After each iteration, a gradient field is computed, which indicates how each point (or voxel) will shift in space. This small deformation (or "updated" gradient field) is combined with previous updates to form a "total" gradient deformation.
+
+    For non-linear transformations (e.g. SyN) the shift of each point is computed separately, high values here may also increase high frequency deformations (i.e., each point going its own way). Because each point can follow its own path, non-realistic deformations can occur, which may make images look like teared apart. To resolve this issue we add a little penalty, such that shifts are not considered independently at each point.
+In general optimal values for **gradientStep** are 0.1-0.25.
+
+    _updateFieldMeshSizeAtBaseLevel_:
+
+    _totalFieldMeshSizeAtBaseLevel_:
+
+    _splineOrder_:
+
+13. **Exponential**[gradientStep,updateFieldVarianceInVoxelSpace,velocityFieldVarianceInVoxelSpace, numberOfIntegrationSteps]
+
+    _gradientStep_: A _gradientStep_ expresses how big the linear shifts will be, in other words how much each point can move after each iteration. Since many iterations will be run, small steps can be chosen to get to the best solution, rather than doing big jumps. If _gradientStep_ is too big registration will finish quickly, but results may not be as optimal. If _gradientStep_ is too small it will take longer to converge (i.e. more iterations). After each iteration, a gradient field is computed, which indicates how each point (or voxel) will shift in space. This small deformation (or "updated" gradient field) is combined with previous updates to form a "total" gradient deformation.
+
+    For non-linear transformations (e.g. SyN) the shift of each point is computed separately, high values here may also increase high frequency deformations (i.e., each point going its own way). Because each point can follow its own path, non-realistic deformations can occur, which may make images look like teared apart. To resolve this issue we add a little penalty, such that shifts are not considered independently at each point.
+In general optimal values for **gradientStep** are 0.1-0.25.
+
+    _updateFieldVarianceInVoxelSpace_: By adding a penalty here, we smooth the deformation computed on the "updated" gradient field, before this is added to previous deformations to form the "total" gradient field. Thus, for each point the deformation of neighboring points is taken into account as well, which avoids too much independent moving of points at each iteration (i.e., a point cannot move 2 voxels away in one direction if all it's neighbors are moving 0.1 voxels away in the other direction).
+
+    _velocityFieldVarianceInVoxelSpace_:
+
+    _numberOfIntegrationSteps_:
+
+14. **BSplineExponential**[gradientStep,updateFieldMeshSizeAtBaseLevel, velocityFieldMeshSizeAtBaseLevel=0, numberOfIntegrationSteps, splineOrder=3]
+
+    _gradientStep_: A _gradientStep_ expresses how big the linear shifts will be, in other words how much each point can move after each iteration. Since many iterations will be run, small steps can be chosen to get to the best solution, rather than doing big jumps. If _gradientStep_ is too big registration will finish quickly, but results may not be as optimal. If _gradientStep_ is too small it will take longer to converge (i.e. more iterations). After each iteration, a gradient field is computed, which indicates how each point (or voxel) will shift in space. This small deformation (or "updated" gradient field) is combined with previous updates to form a "total" gradient deformation.
+
+    For non-linear transformations (e.g. SyN) the shift of each point is computed separately, high values here may also increase high frequency deformations (i.e., each point going its own way). Because each point can follow its own path, non-realistic deformations can occur, which may make images look like teared apart. To resolve this issue we add a little penalty, such that shifts are not considered independently at each point.
+In general optimal values for **gradientStep** are 0.1-0.25.
+
+    _updateFieldMeshSizeAtBaseLevel_:
+
+    _velocityFieldMeshSizeAtBaseLevel_:
+
+    _velocityFieldMeshSizeAtBaseLevel_:
+
+    _numberOfIntegrationSteps_:
+
+    _splineOrder_
+          
+Several . The gradientStep or learningRate 
+          characterizes the gradient descent optimization and is scaled appropriately for 
+          each transform using the shift scales estimator. Subsequent parameters are 
+          transform-specific and can be determined from the usage. For the B-spline 
+          transforms one can also specify the smoothing in terms of spline distance (i.e. 
+          knot spacing). 
+
 
 ## -m
 
